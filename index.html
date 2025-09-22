@@ -1,0 +1,162 @@
+<!--
+Waylan Abbott, William Gifford, Luke Hooper, Sam Jenson
+Section 2
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Rater</title>
+    <style>
+        /* A 90's inspired look for the page */
+        body {
+            font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align to top to see list grow */
+            min-height: 100vh;
+            background-color: #c0c0c0; /* Classic Windows silver */
+            margin: 0;
+            padding: 20px 0;
+            color: #000;
+        }
+        .container {
+            text-align: center;
+            padding: 40px;
+            background-color: #d3d3d3; /* Light gray */
+            border: 3px outset #f0f0f0;
+            width: 500px;
+            box-shadow: 5px 5px 0px rgba(0,0,0,0.75);
+        }
+        h1 {
+            color: #000080; /* Navy Blue */
+            margin-bottom: 20px;
+            font-style: italic;
+            text-shadow: 2px 2px 1px #808080;
+        }
+        #results {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            min-height: 100px;
+        }
+        .movie-entry {
+            border: 2px inset grey;
+            padding: 15px;
+            margin-bottom: 20px;
+            background-color: #bdbdbd;
+        }
+        strong {
+             color: #0000FF; /* Classic hyperlink blue */
+             text-decoration: underline;
+        }
+        #addMovieBtn {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 10px 20px;
+            margin-top: 20px;
+            border: 2px outset #f0f0f0;
+            background-color: #c0c0c0;
+            cursor: pointer;
+            display: none; /* Hidden by default */
+        }
+        #addMovieBtn:active {
+            border-style: inset;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Movie Rating Result</h1>
+        <!-- The results of the movie ratings will be displayed inside this div -->
+        <div id="results">
+            <p>Your movie rating will appear here after you enter the details.</p>
+        </div>
+        <button id="addMovieBtn">Rate Another Movie!</button>
+    </div>
+
+    <script>
+        /**
+         * This script prompts the user for a movie title and three ratings,
+         * calculates the average, determines the rating category, and displays
+         * the result on the page. It allows for multiple movie entries.
+         */
+
+        const resultsContainer = document.getElementById('results');
+        const addMovieBtn = document.getElementById('addMovieBtn');
+        let isFirstRun = true;
+
+        function getMovieRating() {
+            // 1. Prompt for the movie title
+            const movieTitle = prompt("Please enter the movie title:");
+
+            // Proceed only if a movie title was entered
+            if (!movieTitle) {
+                alert("No movie title entered. Please try again.");
+                return;
+            }
+
+            let totalScore = 0;
+            const ratings = [];
+
+            // 2. Prompt for three user ratings
+            for (let i = 1; i <= 3; i++) {
+                const ratingInput = prompt(`User ${i}, please rate "${movieTitle}" (0-100):`);
+                const rating = parseInt(ratingInput);
+
+                // Basic validation to ensure input is a number between 0 and 100
+                if (isNaN(rating) || rating < 0 || rating > 100) {
+                    alert(`Invalid input for rating ${i}. Please enter a number between 0 and 100.`);
+                    return; // Stop the script if input is invalid
+                }
+                ratings.push(rating);
+                totalScore += rating;
+            }
+
+            // 3. Calculate the average score
+            const averageScore = totalScore / 3;
+
+            let ratingCategory = '';
+            let icons = '';
+
+            // 4. Determine the rating category and corresponding icons
+            if (averageScore >= 90) {
+                ratingCategory = "Smokin'";
+                icons = '🌶️🌶️🌶️'; // 3 chili peppers
+            } else if (averageScore >= 75) {
+                ratingCategory = "Pretty Hot";
+                icons = '🌶️🌶️'; // 2 chili peppers
+            } else if (averageScore >= 50) {
+                ratingCategory = "Mild";
+                icons = '🌶️'; // 1 chili pepper
+            } else {
+                ratingCategory = "Ice Cold";
+                icons = '🧊'; // 1 ice cube
+            }
+
+            // 5. Create a new element and write the movie info to the page
+            if (isFirstRun) {
+                resultsContainer.innerHTML = ''; // Clear initial message
+                isFirstRun = false;
+            }
+
+            const movieEntry = document.createElement('div');
+            movieEntry.className = 'movie-entry';
+            movieEntry.innerHTML = `<strong>${movieTitle}</strong> is rated: <br> ${ratingCategory} ${icons}`;
+            resultsContainer.appendChild(movieEntry);
+
+            // Show the button to add another movie
+            addMovieBtn.style.display = 'inline-block';
+        }
+
+        // Add event listener for the button
+        addMovieBtn.addEventListener('click', getMovieRating);
+
+        // Run the function for the first time when the page loads
+        window.onload = getMovieRating;
+    </script>
+</body>
+</html>
+
